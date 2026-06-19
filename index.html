@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taiwan CoinRoute | 新台幣即時匯率換算器</title>
+  <meta name="description" content="CoinRoute 是一個現代、美觀且極速的新台幣 (TWD) 即時外匯換算工具，支援全球熱門貨幣換算、自訂海外刷卡手續費計算及即時走勢圖表。">
+  <!-- Link Stylesheet & PWA Manifest -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Apple Mobile Web App Capability Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoinRoute">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="logo-section">
+      <div class="logo-icon" aria-hidden="true">
+        <!-- Coin / Exchange Icon SVG -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>CoinRoute 幣路</h1>
+      </div>
+    </div>
+    
+    <!-- Real-time API Connection Status Badge -->
+    <div class="status-badge" id="status-badge" title="檢查與 API 的連線狀態">
+      <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+      <span id="status-text">連線中...</span>
+    </div>
+  </header>
+
+  <!-- Main Grid App Layout -->
+  <main>
+    
+    <!-- Left Column: Converter Core Panel -->
+    <section class="glass-panel" aria-labelledby="converter-title">
+      <div class="panel-header">
+        <h2 id="converter-title" class="panel-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="color: var(--accent-cyan);">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 11.9 13 12.5 13 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.25z"/>
+          </svg>
+          匯率換算
+        </h2>
+        <p class="panel-subtitle">即時輸入，雙向轉換，即刻計算</p>
+      </div>
+
+      <div class="converter-card">
+        
+        <!-- Field 1: TWD input (Top by default) -->
+        <div class="currency-field" id="field-primary">
+          <div class="field-header">
+            <span class="field-label" id="label-primary">來源金額</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="input-primary" class="currency-input" placeholder="0.00" aria-labelledby="label-primary" step="any" min="0">
+            
+            <!-- Interactive Select Dropdown for primary currency -->
+            <div class="custom-select-container" id="select-primary-container">
+              <div class="custom-select-trigger" id="select-primary-trigger" tabindex="0" role="combobox" aria-expanded="false" aria-haspopup="listbox">
+                <div class="trigger-content">
+                  <span class="trigger-flag" id="primary-flag">🇹🇼</span>
+                  <span class="trigger-code" id="primary-code">TWD</span>
+                </div>
+                <span class="select-arrow" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Float Swap Button -->
+        <div class="swap-button-container">
+          <button class="swap-btn" id="swap-btn" title="切換換算方向" aria-label="切換換算方向">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Field 2: Target input (Bottom by default) -->
+        <div class="currency-field" id="field-secondary">
+          <div class="field-header">
+            <span class="field-label" id="label-secondary">換算金額</span>
+          </div>
+          <div class="input-row">
+            <input type="number" id="input-secondary" class="currency-input" placeholder="0.00" aria-labelledby="label-secondary" step="any" min="0">
+            
+            <!-- Interactive Select Dropdown for secondary currency -->
+            <div class="custom-select-container" id="select-secondary-container">
+              <div class="custom-select-trigger" id="select-secondary-trigger" tabindex="0" role="combobox" aria-expanded="false" aria-haspopup="listbox">
+                <div class="trigger-content">
+                  <span class="trigger-flag" id="secondary-flag">🇺🇸</span>
+                  <span class="trigger-code" id="secondary-code">USD</span>
+                </div>
+                <span class="select-arrow" aria-hidden="true"></span>
+              </div>
+              
+              <!-- Searchable Dropdown Overlay -->
+              <div class="custom-options-dropdown" id="options-dropdown">
+                <div class="search-box-wrapper">
+                  <input type="text" id="currency-search" class="search-input" placeholder="搜尋幣別代碼或名稱..." aria-label="搜尋幣別">
+                </div>
+                <div class="options-list" id="currency-options-list" role="listbox">
+                  <!-- JS Dynamic Generation -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Shortcuts Section -->
+      <h3 class="panel-subtitle" style="margin-top: 2rem; font-weight: 500; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;">熱門幣別快捷鍵</h3>
+      <div class="quick-convert-grid" id="quick-convert-grid">
+        <!-- Dynamic Quick Cards: USD, JPY, EUR, CNY, KRW, GBP -->
+      </div>
+    </section>
+
+    <!-- Right Column: Analytics & Details -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+      
+      <!-- Fee & Adjustment Tool Panel -->
+      <section class="glass-panel" aria-labelledby="fee-title">
+        <div class="panel-header">
+          <h2 id="fee-title" class="panel-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="color: var(--accent-violet);">
+              <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 1.21-1.04 2.01-2.7 2.01-1.96 0-2.72-1.09-2.8-2.5h-2.2c.08 2.26 1.7 3.55 3.8 4.02V21h3v-2.14c2-.42 3.5-1.57 3.5-3.5 0-2.69-2.24-3.87-4.8-4.46z"/>
+            </svg>
+            刷卡 / 匯兌溢價手續費
+          </h2>
+          <p class="panel-subtitle">計算信用卡海外交易 1.5% 或是銀行匯差</p>
+        </div>
+        
+        <div class="fee-panel">
+          <div class="fee-header-row">
+            <label for="fee-slider" class="details-label">手續費比例</label>
+            <span class="fee-value" id="fee-value-display">0.0%</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="fee-slider" class="fee-slider" min="0" max="5" step="0.1" value="0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Sparkline Canvas Trend Simulator -->
+      <section class="glass-panel" aria-labelledby="chart-title">
+        <div class="panel-header">
+          <h2 id="chart-title" class="panel-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="color: var(--success-color);">
+              <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/>
+            </svg>
+            匯率歷史走勢 (模擬)
+          </h2>
+          <p class="panel-subtitle">過去 7 天的價格波動波動示意圖</p>
+        </div>
+        
+        <div class="chart-container">
+          <div class="chart-wrapper">
+            <canvas id="trendChart"></canvas>
+            <div class="chart-tooltip" id="chart-tooltip">--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detailed Conversion Receipt -->
+      <section class="glass-panel" aria-labelledby="details-title">
+        <div class="panel-header">
+          <h2 id="details-title" class="panel-title">匯率詳細明細</h2>
+          <p class="panel-subtitle">當前轉換詳細公式及銀行加成</p>
+        </div>
+        
+        <div class="details-panel">
+          <div class="details-row">
+            <span class="details-label">實時匯率基準</span>
+            <span class="details-val" id="detail-base-rate">1 TWD = --</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">反向匯率基準</span>
+            <span class="details-val" id="detail-inverse-rate">1 -- = -- TWD</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">手續費 / 溢價加成</span>
+            <span class="details-val" id="detail-premium-fee">+0.0% (+0.00 TWD)</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">最終清算金額 (含費)</span>
+            <span class="details-val highlight" id="detail-total-settlement">-- TWD</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Footnote Metadata -->
+  <footer>
+    <p>資料來源：ExchangeRate-API | 僅供學術及參考使用，實際匯率以各金融機構為準。</p>
+    <p style="margin-top: 0.5rem;">&copy; 2026 CoinRoute | 由 Antigravity 團隊精心設計</p>
+  </footer>
+
+  <!-- Core Javascript Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
